@@ -6,6 +6,7 @@ import type { FilterId } from '../config/types'
 import { contrastRatio, isHex } from '../lib/contrast'
 import { API_BASE, getBackend, IS_DEMO, SUPABASE_ANON_KEY, SUPABASE_URL } from '../lib/env'
 import { AdminApi, type AdminEventConfig, type AdminSummary } from './adminApi'
+import { COPY } from '../ui/copy'
 
 let sb: SupabaseClient | null = null
 function supabase() {
@@ -93,13 +94,13 @@ function DemoAdmin() {
   return (
     <AdminShell demo>
       <div className="card warn-card">
-        <strong>Admin demo.</strong> Tanpa autentikasi dan hanya tersimpan di browser ini. Foto <em>belum</em> tersimpan ke
+        <strong>Pengaturan lokal.</strong> Tanpa autentikasi dan hanya tersimpan di browser ini. Foto <em>belum</em> tersimpan ke
         Drive. Kamu bisa mencoba tema, kamera, dan mengunduh JPG sekarang.
       </div>
       <section className="card">
         <h3>Koneksi Google Drive</h3>
         <p>Belum diaktifkan. Setelah kredensial Google siap, backend akan dihubungkan ke akun pemilik dan folder privat acara.</p>
-        <p className="hint">Client Secret hanya dipasang di backend. Jangan masukkan secret pada nama acara, palet, atau pengaturan demo ini.</p>
+        <p className="hint">Client Secret hanya dipasang di backend. Jangan masukkan secret pada nama acara, palet, atau pengaturan ini.</p>
       </section>
       <Dashboard
         load={async () => ({ ...readDemoConfig(), uploadGraceHours: 48 })}
@@ -119,14 +120,14 @@ function DemoAdmin() {
             selections: s.selections,
             sessions: 0,
             byKind: s.byKind,
-            drive: { connected: false, lastTestAt: null, lastTestOk: null, lastError: 'Mode demo', folderUrl: null },
+            drive: { connected: false, lastTestAt: null, lastTestOk: null, lastError: 'Penyimpanan di perangkat', folderUrl: null },
             eventStatus: cfg.status,
             uploadGraceUntil: null,
           }
         }}
       />
       <section className="card">
-        <h3>Simulasi gangguan (demo)</h3>
+        <h3>Simulasi gangguan</h3>
         <p className="small">Untuk meninjau perilaku antrean tanpa backend nyata.</p>
         <select
           value={fault}
@@ -149,7 +150,7 @@ function DemoAdmin() {
 function AdminShell({ children, demo, onLogout }: { children: React.ReactNode; demo?: boolean; onLogout?: () => void }) {
   return (
     <div className="app admin">
-      {demo && <div className="demo-badge">Demo, belum tersimpan ke Drive</div>}
+      {demo && <div className="demo-badge">{COPY.localStorage}</div>}
       <header className="admin-head">
         <h1>Admin Memories</h1>
         {onLogout && <button className="btn ghost" onClick={onLogout}>Keluar</button>}
@@ -223,7 +224,7 @@ function Dashboard({
     try {
       const next = await save(cfg)
       setCfg(next)
-      setMsg(`Tersimpan sebagai versi ${next.configVersion}. Berlaku untuk sesi baru.`)
+      setMsg(`Tersimpan sebagai versi ${next.configVersion}. ${IS_DEMO ? 'Berlaku untuk foto berikutnya di browser ini.' : 'Berlaku untuk sesi baru.'}`)
     } catch (e) {
       setErr(String((e as Error).message))
     }
@@ -278,7 +279,7 @@ function Dashboard({
       <section className="card">
         <h3>Identitas acara</h3>
         <label>Nama pasangan<input value={cfg.identity.coupleNames} onChange={(e) => setId({ coupleNames: e.target.value })} /></label>
-        <label>Tanggal acara<input type="date" value={cfg.identity.eventDate} onChange={(e) => setId({ eventDate: e.target.value })} /></label>
+        <label>Tanggal acara<input type="date" value={cfg.identity.eventDate} onChange={(e) => setId({ eventDate: e.target.value, dateLabel: e.target.value.split('-').reverse().join(' . ') })} /></label>
         <label>Teks tanggal pada bingkai<input value={cfg.identity.dateLabel} onChange={(e) => setId({ dateLabel: e.target.value })} /></label>
         <label>Teks tambahan (strip)<input value={cfg.identity.caption} onChange={(e) => setId({ caption: e.target.value })} /></label>
         <label>Timezone<input value={cfg.identity.timezone} onChange={(e) => setId({ timezone: e.target.value })} /></label>
@@ -377,6 +378,7 @@ function Dashboard({
         {err && <p className="error" role="alert">{err}</p>}
         {msg && <p className="ok" role="status">{msg}</p>}
         <button className="btn primary big" onClick={onSave}>Simpan konfigurasi (versi baru)</button>
+        <a className="btn ghost" href={eventUrl} target="_blank" rel="noreferrer">Buka halaman foto</a>
       </div>
 
       <section className="card">

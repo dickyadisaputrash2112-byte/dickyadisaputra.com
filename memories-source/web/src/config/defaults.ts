@@ -3,7 +3,7 @@ import { EXTRA_FILTERS } from './filterPresets.ts'
 import { MEMORY_TEMPLATES } from './memoryTemplates.ts'
 
 // Default rancangan dari PRD §2.2 / §4. Semua dapat diganti melalui admin.
-// Identitas acara sengaja berlabel DEMO: nilai asli belum diberikan pemilik.
+// Identitas placeholder diganti pemilik melalui admin.
 
 const singleEditorial: TemplateConfig = {
   id: 'single-editorial',
@@ -65,7 +65,7 @@ export const DEFAULT_CONFIG: PublicEventConfig = {
   identity: {
     coupleNames: 'Nama & Pasangan',
     eventDate: '2026-12-31',
-    dateLabel: 'DEMO · TANGGAL ACARA',
+    dateLabel: 'TANGGAL ACARA',
     caption: 'terima kasih sudah hadir',
     timezone: 'Asia/Jakarta',
     isDemo: true,

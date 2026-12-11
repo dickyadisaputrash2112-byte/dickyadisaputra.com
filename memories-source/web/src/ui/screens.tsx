@@ -3,7 +3,7 @@ import { activeOptions } from '../config/defaults'
 import type { FilterId, PublicEventConfig } from '../config/types'
 import { useCamera } from '../lib/camera'
 import { IS_DEMO, isInAppBrowser, isIOS } from '../lib/env'
-import { TakeController, type TakeChoice } from '../lib/take'
+import { resolveTakeChoice, TakeController, type TakeChoice } from '../lib/take'
 import type { AssetKind, PBDatabase, SessionRecord } from '../queue/db'
 import { LocalPersistError, type ArchiveQueue, type QueueSnapshot } from '../queue/engine'
 import { captureSourceFrame, ensureFonts } from '../render/compose'
@@ -54,9 +54,9 @@ export function NoticeScreen({ busy, error, onAccept, onBack }: { busy: boolean;
     <section className="screen notice">
       <h2>Sebelum mulai</h2>
       <div className="card">
-        <p className="lead">{IS_DEMO ? 'Dalam demo ini, semua jepretan, termasuk yang kamu ulang, disimpan di perangkat ini. Google Drive belum dihubungkan.' : COPY.consent}</p>
+        <p className="lead">{IS_DEMO ? 'Semua jepretan, termasuk yang kamu ulang, disimpan di perangkat ini. Google Drive belum dihubungkan.' : COPY.consent}</p>
         <ul className="plain">
-          <li>{IS_DEMO ? 'Foto demo tidak dibagikan dan tidak masuk ke album pengantin.' : 'Foto hanya bisa dilihat pengantin, tidak dipajang di galeri publik.'}</li>
+          <li>{IS_DEMO ? 'Foto tidak dibagikan dan belum masuk ke album pengantin.' : 'Foto hanya bisa dilihat pengantin, tidak dipajang di galeri publik.'}</li>
           <li>Kamu bisa mengunduh hasil pilihanmu sendiri.</li>
           <li>Tidak perlu akun, nama, email, atau nomor HP.</li>
         </ul>
@@ -74,9 +74,10 @@ export function NoticeScreen({ busy, error, onAccept, onBack }: { busy: boolean;
 
 export function StyleScreen({ cfg, initial, onNext }: { cfg: PublicEventConfig; initial: TakeChoice | null; onNext: (c: TakeChoice) => void }) {
   const o = activeOptions(cfg)
-  const [templateId, setTemplateId] = useState((o.templates.find((t) => t.id === initial?.template.id) ?? o.templates.find((t) => t.id === cfg.defaults.templateId) ?? o.templates[0]).id)
-  const [filterId, setFilterId] = useState<FilterId>(initial?.filterId ?? (o.filters.find((f) => f.id === cfg.defaults.filterId) ?? o.filters[0]).id)
-  const [paletteId, setPaletteId] = useState(initial?.palette.id ?? (o.palettes.find((p) => p.id === cfg.defaults.paletteId) ?? o.palettes[0]).id)
+  const startingChoice = resolveTakeChoice(cfg, initial)
+  const [templateId, setTemplateId] = useState(startingChoice.template.id)
+  const [filterId, setFilterId] = useState<FilterId>(startingChoice.filterId)
+  const [paletteId, setPaletteId] = useState(startingChoice.palette.id)
   const template = o.templates.find((t) => t.id === templateId) ?? o.templates[0]
   const palette = o.palettes.find((p) => p.id === paletteId) ?? o.palettes[0]
   const [img, setImg] = useState<string | null>(null)
@@ -91,6 +92,7 @@ export function StyleScreen({ cfg, initial, onNext }: { cfg: PublicEventConfig; 
   return (
     <section className="screen style">
       <h2>Pilih tampilan</h2>
+      <p className="hint center">{cfg.identity.coupleNames} · {cfg.identity.dateLabel}</p>
       <div className="style-grid">
         <div className="sample-wrap">{img && <img className={`sample ${template.layout.height / template.layout.width > 1.65 ? 'tall' : ''}`} src={img} alt={`Contoh ${template.label}`} />}</div>
         <div className="choices">
@@ -287,7 +289,7 @@ export function CameraScreen(props: {
           {isInAppBrowser() && <p className="small">{COPY.inApp}</p>}
           <button className="btn" onClick={() => cam.start(cam.facing)}>Coba lagi</button>
           {props.testCamera && !useTest && (
-            <button className="btn ghost" onClick={() => setUseTest(true)}>Pakai kamera uji (demo)</button>
+            <button className="btn ghost" onClick={() => setUseTest(true)}>Pakai kamera contoh</button>
           )}
         </div>
       )}
@@ -313,7 +315,7 @@ export function CameraScreen(props: {
       </div>
       <p className="hint center">Timer {cfg.timerSeconds} detik. Semua jepretan langsung diarsipkan privat.</p>
       {props.testCamera && !useTest && cam.ready && (
-        <button className="btn link" onClick={() => setUseTest(true)}>Pakai kamera uji (demo)</button>
+        <button className="btn link" onClick={() => setUseTest(true)}>Pakai kamera contoh</button>
       )}
     </section>
   )
@@ -368,6 +370,7 @@ export function PreviewScreen(props: {
   final: FinalResult
   snap: QueueSnapshot
   queue: ArchiveQueue
+  configUpdated?: boolean
   onRetake: () => void
   onRestyle: () => void
   onSelected: () => void
@@ -395,8 +398,9 @@ export function PreviewScreen(props: {
     <section className="screen preview">
       <img className={`result ${final.height / final.width > 1.65 ? 'tall' : ''} ${final.width > final.height ? 'landscape' : ''}`} src={url} alt="Hasil foto final" />
       <p className="status-line" role="status">
-        {a?.status === 'saved' ? (IS_DEMO ? 'Hasil demo tersimpan di perangkat ini.' : '✓ Arsip hasil ini sudah diterima.') : COPY.queued}
+        {a?.status === 'saved' ? (IS_DEMO ? 'Hasil foto tersimpan di perangkat ini.' : '✓ Arsip hasil ini sudah diterima.') : COPY.queued}
       </p>
+      {props.configUpdated && <p className="hint center">Nama atau pengaturan acara sudah diperbarui. Pilih Foto ulang untuk memakai pengaturan terbaru.</p>}
       <button className="btn primary big" disabled={busy} onClick={select}>Simpan &amp; kirim ke pengantin</button>
       <DownloadButtons final={final} />
       <div className="row">
@@ -419,7 +423,7 @@ export function DoneScreen({ final, snap, queue, onAgain }: { final: FinalResult
     <section className="screen done">
       <img className={`result small ${final.height / final.width > 1.65 ? 'tall' : ''}`} src={url} alt="Hasil pilihanmu" />
       {confirmed ? (
-        <h2 className="ok">{IS_DEMO ? 'Hasil demo siap diunduh' : `✓ ${COPY.success}`}</h2>
+        <h2 className="ok">{IS_DEMO ? 'Hasil foto siap diunduh' : `✓ ${COPY.success}`}</h2>
       ) : (
         <h2>Sedang mengirim…</h2>
       )}

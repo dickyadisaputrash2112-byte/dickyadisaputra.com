@@ -85,7 +85,7 @@ try {
   await page.goto(BASE)
   await page.evaluate(() => navigator.serviceWorker?.ready)
   await page.getByRole('button', { name: 'Mulai foto' }).click()
-  await page.getByText('Dalam demo ini, semua jepretan').waitFor()
+  await page.getByText('Semua jepretan, termasuk yang kamu ulang').waitFor()
   await page.screenshot({ path: `${OUT}/01-pemberitahuan.png` })
   await page.getByRole('button', { name: 'Saya mengerti, lanjut foto' }).click()
   await page.getByRole('button', { name: 'Warm' }).click()
@@ -123,7 +123,7 @@ try {
     b.click()
     b.click()
   })
-  await page.getByText('Hasil demo siap diunduh').waitFor({ timeout: 15000 })
+  await page.getByText('Hasil foto siap diunduh').waitFor({ timeout: 15000 })
   await page.screenshot({ path: `${OUT}/05-selesai.png` })
   s = await dumpDbs()
   check('A07 ketukan ganda → satu penanda pilihan, confirmed', s.selections.length === 1 && s.selections[0].status === 'confirmed')
@@ -192,7 +192,7 @@ try {
 
   // 7. Admin demo
   await page.goto(`${BASE}/admin`)
-  await page.getByText('Admin demo.').waitFor()
+  await page.getByText('Pengaturan lokal.').waitFor()
   await page.setViewportSize({ width: 900, height: 1400 })
   await page.screenshot({ path: `${OUT}/09-admin.png`, fullPage: true })
 } catch (e) {

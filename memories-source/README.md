@@ -36,7 +36,7 @@ web/                      Frontend React + TypeScript + Vite
   src/config/             Tipe & default konfigurasi (2 layout, 4 filter, 6 warna)
   src/render/             Pipeline render tunggal: crop/mirror → filter piksel → bingkai/teks → JPG
   src/queue/              IndexedDB + antrean unggah (backoff, maks 2 paralel, pemulihan)
-  src/backend/            Adapter ApiBackend (nyata) dan DemoBackend ("Demo, belum tersimpan ke Drive")
+  src/backend/            Adapter ApiBackend (server) dan DemoBackend (penyimpanan lokal)
   src/ui/                 Alur tamu: pembuka → pemberitahuan → gaya → kamera → preview → selesai
   src/admin/              Dashboard admin (Supabase Auth + allowlist server)
   public/sw.js            Service worker cangkang aplikasi (refresh offline tetap memulihkan antrean)
@@ -61,7 +61,7 @@ npm run dev            # http://localhost:5173  (admin: /admin)
 
 Tanpa `VITE_API_BASE`, aplikasi berjalan dalam **mode demo**: semua alur bisa ditinjau, tetapi
 foto disimpan di IndexedDB browser saja dan setiap layar menampilkan label
-**“Demo, belum tersimpan ke Drive”**. Di laptop tanpa kamera tersedia tombol “Pakai kamera uji (demo)”.
+**“Tersimpan di perangkat · Google Drive belum terhubung”**. Di laptop tanpa kamera tersedia tombol “Pakai kamera contoh”.
 Admin demo (`/admin`) dapat mengubah konfigurasi dan mensimulasikan gangguan
 (jaringan putus, kuota Drive penuh, Drive sukses/DB gagal).
 
@@ -171,4 +171,7 @@ dan `tests/sql/migration_test.sql`.
 | `[PERKIRAAN_TAMU]` | Perhitungan kapasitas Drive & uji beban |
 | `[RETENSI_ARSIP]` | Kebijakan pemilik; penghapusan dilakukan di Drive |
 
-Identitas di seed berlabel DEMO (“Nama & Pasangan”, “DEMO · TANGGAL ACARA”) dan harus diganti sebelum acara.
+Identitas di seed memakai placeholder “Nama & Pasangan” dan “TANGGAL ACARA”; ganti sebelum acara.
+Pada penyimpanan lokal, perubahan admin berlaku untuk foto berikutnya di browser yang sama,
+termasuk saat sesi lama dipulihkan. JPG sebelumnya tidak diubah. Konfigurasi tidak tersebar
+ke perangkat lain sampai backend acara diaktifkan.

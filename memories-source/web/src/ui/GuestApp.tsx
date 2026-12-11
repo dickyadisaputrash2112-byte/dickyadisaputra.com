@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { activeOptions } from '../config/defaults'
-import { upgradeDemoCatalog } from '../config/catalog'
+import { DEMO_CONFIG_CHANGED, DEMO_CONFIG_KEY, readDemoConfig } from '../backend/demoBackend'
 import type { PublicEventConfig } from '../config/types'
 import { BackendError } from '../backend/types'
 import { DB_NAME, getBackend, IS_DEMO } from '../lib/env'
-import type { TakeChoice } from '../lib/take'
+import { resolveTakeChoice, type TakeChoice } from '../lib/take'
 import { openQueueDb, requestPersistence, type PBDatabase, type SessionRecord } from '../queue/db'
 import { ArchiveQueue, type QueueSnapshot } from '../queue/engine'
 import { COPY } from './copy'
@@ -50,14 +50,10 @@ export default function GuestApp() {
       let s = await database.get('session', 'current')
       let config: PublicEventConfig
       if (s && s.expiresAt > Date.now()) {
-        if (IS_DEMO) {
-          const upgraded = upgradeDemoCatalog(s.configSnapshot)
-          if (upgraded !== s.configSnapshot) {
-            s = { ...s, configSnapshot: upgraded }
-            await database.put('session', s)
-          }
-        }
-        config = s.configSnapshot // sesi berjalan memakai snapshot konfigurasi
+        // Backend nyata mempertahankan snapshot server. Mode lokal membaca simpanan admin
+        // terbaru untuk foto berikutnya, tanpa mengganti sesi/antrean atau JPG yang lama.
+        config = IS_DEMO ? readDemoConfig() : s.configSnapshot
+        if (IS_DEMO) s = { ...s, configSnapshot: config }
         setSession(s)
       } else {
         try {
@@ -112,6 +108,32 @@ export default function GuestApp() {
     }
   }, [backend])
 
+  useEffect(() => {
+    // Satu rangkaian kamera tetap memakai satu konfigurasi sampai selesai/batal.
+    if (!IS_DEMO || ['loading', 'fatal', 'camera'].includes(screen)) return
+    const refresh = () => {
+      const latest = readDemoConfig()
+      const same = (current: PublicEventConfig | null) => JSON.stringify(current) === JSON.stringify(latest)
+      setCfg((current) => same(current) ? current : latest)
+      setSession((current) => current && !same(current.configSnapshot) ? { ...current, configSnapshot: latest } : current)
+    }
+    const storage = (event: StorageEvent) => {
+      if (event.key === DEMO_CONFIG_KEY || event.key === null) refresh()
+    }
+    const visible = () => { if (document.visibilityState === 'visible') refresh() }
+    refresh()
+    window.addEventListener('storage', storage)
+    window.addEventListener('focus', refresh)
+    window.addEventListener(DEMO_CONFIG_CHANGED, refresh)
+    document.addEventListener('visibilitychange', visible)
+    return () => {
+      window.removeEventListener('storage', storage)
+      window.removeEventListener('focus', refresh)
+      window.removeEventListener(DEMO_CONFIG_CHANGED, refresh)
+      document.removeEventListener('visibilitychange', visible)
+    }
+  }, [screen])
+
   // Peringatkan bila menutup halaman saat antrean belum kosong.
   useEffect(() => {
     const h = (e: BeforeUnloadEvent) => {
@@ -160,6 +182,7 @@ export default function GuestApp() {
   }, [backend, cfg, db])
 
   const opts = useMemo(() => (cfg ? activeOptions(cfg) : null), [cfg])
+  const currentChoice = useMemo(() => cfg && choice ? resolveTakeChoice(cfg, choice) : null, [cfg, choice])
 
   if (screen === 'fatal') return <Shell><div className="card center"><p>{fatal}</p></div></Shell>
   if (screen === 'loading' || !cfg || !opts) return <Shell><div className="loading">Memuat…</div></Shell>
@@ -179,20 +202,21 @@ export default function GuestApp() {
       {screen === 'notice' && <NoticeScreen busy={busy} error={notice} onAccept={accept} onBack={() => setScreen('landing')} />}
       {screen === 'style' && (
         <StyleScreen
+          key={cfg.configVersion}
           cfg={cfg}
-          initial={choice}
+          initial={currentChoice}
           onNext={(c) => {
             setChoice(c)
             setScreen('camera')
           }}
         />
       )}
-      {screen === 'camera' && db && queue && session && choice && (
+      {screen === 'camera' && db && queue && session && currentChoice && (
         <CameraScreen
           db={db}
           queue={queue}
           session={session}
-          choice={choice}
+          choice={currentChoice}
           testCamera={IS_DEMO}
           onCancel={() => setScreen('style')}
           onDone={(f) => {
@@ -206,6 +230,7 @@ export default function GuestApp() {
           final={final}
           snap={snap}
           queue={queue}
+          configUpdated={IS_DEMO && snap.assets.some((a) => a.assetId === final.assetId && a.configVersion !== cfg.configVersion)}
           onRetake={() => setScreen('camera')}
           onRestyle={() => setScreen('style')}
           onSelected={() => setScreen('done')}
@@ -221,7 +246,7 @@ export default function GuestApp() {
 function Shell({ children, demo }: { children: React.ReactNode; demo?: boolean }) {
   return (
     <div className="app">
-      {demo && <div className="demo-badge" role="status">{COPY.demo}</div>}
+      {demo && <div className="demo-badge" role="status">{COPY.localStorage}</div>}
       <main>{children}</main>
     </div>
   )

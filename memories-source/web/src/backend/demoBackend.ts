@@ -13,6 +13,7 @@ import { BackendError, type ArchiveBackend, type RemoteStatus, type SessionInfo 
  */
 
 export const DEMO_CONFIG_KEY = 'pb-demo-config'
+export const DEMO_CONFIG_CHANGED = 'memories:config-changed'
 export const DEMO_FAULT_KEY = 'pb-demo-fault'
 export type DemoFault = 'none' | 'offline' | 'quota' | 'db-after-drive'
 
@@ -30,7 +31,13 @@ interface DemoFile {
 export function readDemoConfig(): PublicEventConfig {
   try {
     const raw = localStorage.getItem(DEMO_CONFIG_KEY)
-    if (raw) return upgradeDemoCatalog(JSON.parse(raw) as PublicEventConfig)
+    if (raw) {
+      const config = upgradeDemoCatalog(JSON.parse(raw) as PublicEventConfig)
+      // Bersihkan label placeholder lama tanpa mengubah nama/tanggal milik pemilik.
+      if (config.identity.dateLabel === 'DEMO · TANGGAL ACARA')
+        return { ...config, identity: { ...config.identity, dateLabel: 'TANGGAL ACARA' } }
+      return config
+    }
   } catch {
     /* abaikan */
   }
@@ -39,6 +46,7 @@ export function readDemoConfig(): PublicEventConfig {
 
 export function writeDemoConfig(cfg: PublicEventConfig) {
   localStorage.setItem(DEMO_CONFIG_KEY, JSON.stringify(cfg))
+  window.dispatchEvent(new Event(DEMO_CONFIG_CHANGED))
 }
 
 function fault(): DemoFault {

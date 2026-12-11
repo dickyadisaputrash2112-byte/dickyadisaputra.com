@@ -8,7 +8,7 @@ export const COPY = {
   cameraDenied: 'Izinkan kamera melalui pengaturan browser, lalu coba lagi.',
   inApp: 'Jika kamera tidak terbuka, buka tautan ini di Safari atau Chrome.',
   localFail: 'Perangkat belum bisa menyimpan antrean foto. Coba lagi sebelum mengambil foto.',
-  demo: 'Demo, belum tersimpan ke Drive',
+  localStorage: 'Tersimpan di perangkat · Google Drive belum terhubung',
   needsAction: 'Pengiriman tertunda. Foto tetap aman di perangkat ini.',
   closed: 'Memories sudah ditutup. Terima kasih sudah hadir!',
 }

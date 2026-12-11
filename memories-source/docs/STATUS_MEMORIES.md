@@ -13,6 +13,12 @@ Tanggal: 11 Desember 2026.
 - Service worker hanya mengelola `/memories/` dan cache berawalan `memories-shell-`.
 - QR admin mengarah ke `/memories/`, bukan beranda domain.
 - Admin demo menyimpan konfigurasi hanya di browser pemilik yang sedang digunakan.
+- Nama, tanggal, dan pilihan tampilan terbaru dibaca saat halaman dibuka atau tab kembali aktif,
+  termasuk pada sesi lokal yang sudah ada. Rangkaian foto yang sedang berjalan menyelesaikan
+  konfigurasi sebelumnya; rangkaian berikutnya memakai simpanan terbaru. JPG lama tidak dirender ulang.
+- Penggantian tanggal acara otomatis mengisi teks tanggal pada bingkai, yang tetap dapat disunting.
+- Tulisan “demo” dihapus dari antarmuka. Status tetap menyatakan penyimpanan di perangkat
+  dan Google Drive belum terhubung. Nama database/slug internal tetap agar arsip lama terbaca.
 
 ## Gaya foto
 
@@ -41,7 +47,7 @@ sesuai koreksi terakhir pemilik. Katalog demo lama diperbarui tanpa menghapus fo
 
 ## Validasi yang dijalankan ulang
 
-- 66 tes Vitest pada 5 berkas: lulus.
+- 71 tes Vitest pada 6 berkas: lulus.
 - TypeScript dan build Vite: lulus.
 - Audit bundle: tidak ditemukan kredensial backend atau endpoint unggah Drive di browser.
 - Dua tes tambahan menguji konfirmasi pilihan setelah koneksi putus.

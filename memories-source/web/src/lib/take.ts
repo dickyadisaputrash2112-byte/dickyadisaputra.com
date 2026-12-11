@@ -3,11 +3,25 @@ import type { AssetKind, LocalAsset, LocalTake, PBDatabase, SessionRecord } from
 import type { ArchiveQueue } from '../queue/engine'
 import { exportJpeg, renderLayout, RENDER_VERSION, sha256Hex } from '../render/compose'
 import { randomSeed } from '../render/filters'
+import { activeOptions } from '../config/defaults'
 
 export interface TakeChoice {
   template: TemplateConfig
   filterId: FilterId
   palette: PaletteConfig
+}
+
+/** Pilihan lama mengikuti opsi dan warna terbaru, termasuk kunci palet admin. */
+export function resolveTakeChoice(config: PublicEventConfig, choice: TakeChoice | null): TakeChoice {
+  const options = activeOptions(config)
+  return {
+    template: options.templates.find((t) => t.id === choice?.template.id)
+      ?? options.templates.find((t) => t.id === config.defaults.templateId) ?? options.templates[0],
+    filterId: (options.filters.find((f) => f.id === choice?.filterId)
+      ?? options.filters.find((f) => f.id === config.defaults.filterId) ?? options.filters[0]).id,
+    palette: options.palettes.find((p) => p.id === choice?.palette.id)
+      ?? options.palettes.find((p) => p.id === config.defaults.paletteId) ?? options.palettes[0],
+  }
 }
 
 export interface RenderedAsset {
