@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.sites-runtime/
+web/dist/
+web/tests/e2e/out/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+supabase/functions/.env
+supabase/.temp/

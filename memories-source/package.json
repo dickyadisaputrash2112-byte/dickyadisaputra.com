@@ -1,0 +1,14 @@
+{
+  "name": "photobooth-pernikahan",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "packageManager": "npm@11.21.3",
+  "scripts": {
+    "install:ci": "npm --prefix web ci --no-audit --no-fund",
+    "dev": "npm --prefix web run dev -- --host 0.0.0.0",
+    "build": "npm --prefix web run build && node scripts/prepare-static.mjs",
+    "test": "npm --prefix web test",
+    "audit:bundle": "node scripts/audit-bundle.mjs dist"
+  }
+}

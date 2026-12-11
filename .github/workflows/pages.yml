@@ -35,10 +35,18 @@ jobs:
       - name: Build Ruang Tumbuh
         run: npm ci --prefix ruang-source && npm run build --prefix ruang-source
 
+      - name: Build and test Memories
+        run: |
+          npm run install:ci --prefix memories-source
+          npm test --prefix memories-source
+          npm run build --prefix memories-source
+
       - name: Stage public website
         run: |
           mkdir -p _site
-          rsync -a --exclude=".git" --exclude=".github" --exclude="_site" --exclude="ruang-source" --exclude="supabase" --exclude=".gitignore" --exclude="README.md" ./ _site/
+          rsync -a --exclude=".git" --exclude=".github" --exclude="_site" --exclude="ruang-source" --exclude="memories-source" --exclude="supabase" --exclude=".gitignore" --exclude="README.md" ./ _site/
+          mkdir -p _site/memories
+          rsync -a memories-source/dist/memories/ _site/memories/
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
