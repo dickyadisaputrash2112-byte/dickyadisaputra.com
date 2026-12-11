@@ -4,6 +4,7 @@ import {
 } from '../../../supabase/functions/_shared/assetService.ts'
 import { sha256Hex } from '../../../supabase/functions/_shared/crypto.ts'
 import { FakeDrive, fakeJpeg, makeEvent, makeSession, MemRepo } from './fakes'
+import { MEMORY_TEMPLATES } from '../../src/config/memoryTemplates'
 
 const uuid = () => crypto.randomUUID()
 
@@ -35,6 +36,28 @@ describe('assetService', () => {
     drive = new FakeDrive()
   })
   const deps = () => ({ repo, drive })
+
+  it.each(MEMORY_TEMPLATES)('$label mengarsipkan setiap jepretan dan layout akhir dengan byte identik', async (template) => {
+    const takeId = uuid()
+    const sourceAssetIds: string[] = []
+    if (template.shots > 1) {
+      for (let i = 0; i < template.shots; i++) {
+        const { width, height } = template.companion!
+        const bytes = fakeJpeg(width, height, i)
+        const meta = await body(s1.id, { takeId, templateId: template.id, filterId: 'night800t', kind: 'individual_shot', shotIndex: i, width, height }, bytes)
+        await reserve(deps(), s1, ev, meta)
+        await uploadContent(deps(), s1, ev, meta.assetId, bytes)
+        sourceAssetIds.push(meta.assetId)
+      }
+    }
+    const { width, height } = template.layout
+    const bytes = fakeJpeg(width, height)
+    const meta = await body(s1.id, { takeId, templateId: template.id, filterId: 'night800t', kind: template.shots === 1 ? 'single_final' : 'composition', shotIndex: template.shots === 1 ? 0 : null, sourceAssetIds, width, height }, bytes)
+    await reserve(deps(), s1, ev, meta)
+    await uploadContent(deps(), s1, ev, meta.assetId, bytes)
+    expect(drive.files.size).toBe(template.shots === 1 ? 1 : template.shots + 1)
+    expect(await sha256Hex(await downloadAsset(deps(), s1, meta.assetId))).toBe(meta.sha256)
+  })
 
   it('single: satu file Drive, byte identik, saved hanya setelah Drive terverifikasi (A02, K10)', async () => {
     const bytes = fakeJpeg(1080, 1350)

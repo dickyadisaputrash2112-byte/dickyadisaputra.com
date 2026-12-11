@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { activeOptions } from '../config/defaults'
+import { upgradeDemoCatalog } from '../config/catalog'
 import type { PublicEventConfig } from '../config/types'
 import { BackendError } from '../backend/types'
 import { DB_NAME, getBackend, IS_DEMO } from '../lib/env'
@@ -46,9 +47,16 @@ export default function GuestApp() {
       setQueue(q)
       unsub = q.subscribe(setSnap)
 
-      const s = await database.get('session', 'current')
+      let s = await database.get('session', 'current')
       let config: PublicEventConfig
       if (s && s.expiresAt > Date.now()) {
+        if (IS_DEMO) {
+          const upgraded = upgradeDemoCatalog(s.configSnapshot)
+          if (upgraded !== s.configSnapshot) {
+            s = { ...s, configSnapshot: upgraded }
+            await database.put('session', s)
+          }
+        }
         config = s.configSnapshot // sesi berjalan memakai snapshot konfigurasi
         setSession(s)
       } else {
@@ -72,7 +80,7 @@ export default function GuestApp() {
         if (last?.state === 'complete' && last.finalAssetId && !(await database.get('selections', last.finalAssetId))) {
           const a = await database.get('assets', last.finalAssetId)
           if (a?.blob) {
-            setFinal({ assetId: a.assetId, blob: a.blob, kind: a.kind, takeId: a.takeId })
+            setFinal({ assetId: a.assetId, blob: a.blob, kind: a.kind, takeId: a.takeId, width: a.width, height: a.height })
             const t = config.templates.find((x) => x.id === last.templateId)
             const p = config.palettes.find((x) => x.id === last.paletteId)
             if (t && p) setChoice({ template: t, filterId: last.filterId, palette: p })

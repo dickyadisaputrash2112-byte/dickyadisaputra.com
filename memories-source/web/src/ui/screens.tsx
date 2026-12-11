@@ -15,6 +15,8 @@ export interface FinalResult {
   blob: Blob
   kind: AssetKind
   takeId: string
+  width: number
+  height: number
 }
 
 // ---------------- Landing ----------------
@@ -72,7 +74,7 @@ export function NoticeScreen({ busy, error, onAccept, onBack }: { busy: boolean;
 
 export function StyleScreen({ cfg, initial, onNext }: { cfg: PublicEventConfig; initial: TakeChoice | null; onNext: (c: TakeChoice) => void }) {
   const o = activeOptions(cfg)
-  const [templateId, setTemplateId] = useState(initial?.template.id ?? (o.templates.find((t) => t.id === cfg.defaults.templateId) ?? o.templates[0]).id)
+  const [templateId, setTemplateId] = useState((o.templates.find((t) => t.id === initial?.template.id) ?? o.templates.find((t) => t.id === cfg.defaults.templateId) ?? o.templates[0]).id)
   const [filterId, setFilterId] = useState<FilterId>(initial?.filterId ?? (o.filters.find((f) => f.id === cfg.defaults.filterId) ?? o.filters[0]).id)
   const [paletteId, setPaletteId] = useState(initial?.palette.id ?? (o.palettes.find((p) => p.id === cfg.defaults.paletteId) ?? o.palettes[0]).id)
   const template = o.templates.find((t) => t.id === templateId) ?? o.templates[0]
@@ -90,15 +92,16 @@ export function StyleScreen({ cfg, initial, onNext }: { cfg: PublicEventConfig; 
     <section className="screen style">
       <h2>Pilih tampilan</h2>
       <div className="style-grid">
-        <div className="sample-wrap">{img && <img className={`sample ${template.shots > 1 ? 'tall' : ''}`} src={img} alt={`Contoh ${template.label}`} />}</div>
+        <div className="sample-wrap">{img && <img className={`sample ${template.layout.height / template.layout.width > 1.65 ? 'tall' : ''}`} src={img} alt={`Contoh ${template.label}`} />}</div>
         <div className="choices">
           <fieldset>
             <legend>Gaya foto</legend>
-            <div className="seg">
+            <div className="seg template-options">
               {o.templates.map((t) => (
                 <button key={t.id} className={`chip ${t.id === templateId ? 'on' : ''}`} aria-pressed={t.id === templateId} onClick={() => setTemplateId(t.id)}>
                   <strong>{t.label}</strong>
                   <span>{t.shots === 1 ? '1 foto' : `${t.shots} foto`}</span>
+                  <span className="template-description">{t.description}</span>
                 </button>
               ))}
             </div>
@@ -112,6 +115,7 @@ export function StyleScreen({ cfg, initial, onNext }: { cfg: PublicEventConfig; 
                 </button>
               ))}
             </div>
+            <p className="hint filter-description">{o.filters.find((f) => f.id === filterId)?.description}</p>
           </fieldset>
           {o.palettes.length > 1 && (
             <fieldset>
@@ -220,7 +224,7 @@ export function CameraScreen(props: {
         const r = await c.recordShot(src)
         if (!c.isSingle) setThumbs((t) => [...t, URL.createObjectURL(r.blob)])
         if (c.isSingle) {
-          onDone({ assetId: r.asset.assetId, blob: r.blob, kind: r.asset.kind, takeId: r.asset.takeId })
+          onDone({ assetId: r.asset.assetId, blob: r.blob, kind: r.asset.kind, takeId: r.asset.takeId, width: r.asset.width, height: r.asset.height })
           return
         }
         if (i < tpl.shots - 1) {
@@ -235,7 +239,7 @@ export function CameraScreen(props: {
       }
       setPhase('processing')
       const comp = await c.compose()
-      onDone({ assetId: comp.asset.assetId, blob: comp.blob, kind: comp.asset.kind, takeId: comp.asset.takeId })
+      onDone({ assetId: comp.asset.assetId, blob: comp.blob, kind: comp.asset.kind, takeId: comp.asset.takeId, width: comp.asset.width, height: comp.asset.height })
     } catch (e) {
       setPhase('error')
       setErr(e instanceof LocalPersistError ? COPY.localFail : 'Terjadi kendala saat memproses foto. Coba lagi.')
@@ -389,7 +393,7 @@ export function PreviewScreen(props: {
   }
   return (
     <section className="screen preview">
-      <img className={`result ${final.kind === 'composition' ? 'tall' : ''}`} src={url} alt="Hasil foto final" />
+      <img className={`result ${final.height / final.width > 1.65 ? 'tall' : ''} ${final.width > final.height ? 'landscape' : ''}`} src={url} alt="Hasil foto final" />
       <p className="status-line" role="status">
         {a?.status === 'saved' ? (IS_DEMO ? 'Hasil demo tersimpan di perangkat ini.' : '✓ Arsip hasil ini sudah diterima.') : COPY.queued}
       </p>
@@ -413,7 +417,7 @@ export function DoneScreen({ final, snap, queue, onAgain }: { final: FinalResult
   const url = useObjectUrl(final.blob)
   return (
     <section className="screen done">
-      <img className={`result small ${final.kind === 'composition' ? 'tall' : ''}`} src={url} alt="Hasil pilihanmu" />
+      <img className={`result small ${final.height / final.width > 1.65 ? 'tall' : ''}`} src={url} alt="Hasil pilihanmu" />
       {confirmed ? (
         <h2 className="ok">{IS_DEMO ? 'Hasil demo siap diunduh' : `✓ ${COPY.success}`}</h2>
       ) : (

@@ -5,8 +5,8 @@ Tanggal: 11 Desember 2026.
 ## Siap pada versi demo
 
 - Nama produk Memories, URL utama `/memories/`, admin `/memories/admin/`.
-- Kamera langsung dari browser, satu foto dan strip tiga foto.
-- Natural, Warm, Black & White, Soft Film; enam warna bingkai.
+- Kamera langsung dari browser; empat gaya dengan satu, dua, atau tiga jepretan.
+- Empat filter awal ditambah enam look film/flash baru; enam warna bingkai tetap dapat dipilih seperti sebelumnya.
 - Semua jepretan otomatis diarsipkan ke penyimpanan demo di perangkat, termasuk sebelum foto ulang.
 - Hasil JPG yang sama untuk preview, unduhan, dan antrean; kode backend Drive tetap tersedia.
 - Pemulihan antrean dan penanda pilihan saat jaringan kembali, tanpa unggah ulang file yang sudah tersimpan.
@@ -14,9 +14,34 @@ Tanggal: 11 Desember 2026.
 - QR admin mengarah ke `/memories/`, bukan beranda domain.
 - Admin demo menyimpan konfigurasi hanya di browser pemilik yang sedang digunakan.
 
+## Gaya foto
+
+| Gaya | Jepretan | JPG akhir | Cocok untuk |
+| --- | --- | --- | --- |
+| Together | 1 | 1800 × 1200, landscape 3:2 | Keluarga dan grup besar |
+| Happy Chaos | 3 | 1080 × 2160, photostrip 1:2 | Teman-teman |
+| A Little Memory | 2 | 1080 × 1350, editorial 4:5 | Foto natural dan candid |
+| The Guest Portrait | 1 | 1080 × 1350, portrait 4:5 | Individu dan pasangan |
+
+Gaya menentukan susunan foto; filter menentukan efek piksel, sehingga keduanya dapat dikombinasikan.
+Arsip Happy Chaos memuat tiga jepretan dan satu komposisi; A Little Memory memuat dua jepretan dan satu komposisi.
+Template lama dipertahankan untuk pemulihan sesi/foto sebelumnya, sementara menu baru menampilkan empat gaya di atas.
+
+## Filter tambahan
+
+90s Flash / Disposable Cam, Retro Kodak / Fuji Film, Gritty Street Flash,
+Slow Shutter Flash / Shutter Drag, CineStill 800T / Night Film, dan Teal & Orange Flash.
+Preset ini adalah interpretasi visual digital. Efek flash tidak mengaktifkan lampu flash fisik;
+shutter drag mensimulasikan jejak cahaya dari satu foto, bukan mengendalikan durasi exposure sensor.
+Label Kodak, Fuji, dan CineStill menunjukkan inspirasi gaya, bukan profil resmi atau afiliasi merek.
+
+Filter diterapkan ke piksel foto sebelum bingkai dan teks. Preview final, unduhan, dan antrean tetap
+memakai satu Blob JPG yang sama. Warna dan hak pilihan tamu tetap mengikuti versi sebelumnya,
+sesuai koreksi terakhir pemilik. Katalog demo lama diperbarui tanpa menghapus foto atau mereset palet.
+
 ## Validasi yang dijalankan ulang
 
-- 48 tes Vitest pada 5 berkas: lulus.
+- 66 tes Vitest pada 5 berkas: lulus.
 - TypeScript dan build Vite: lulus.
 - Audit bundle: tidak ditemukan kredensial backend atau endpoint unggah Drive di browser.
 - Dua tes tambahan menguji konfirmasi pilihan setelah koneksi putus.

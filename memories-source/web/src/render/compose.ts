@@ -2,7 +2,7 @@ import type { EventIdentity, FilterId, LayoutSpec, PaletteConfig, Rect, TextBloc
 import { applyFilter } from './filters'
 
 /** Versi pipeline render. Naikkan jika rumus render berubah. */
-export const RENDER_VERSION = 'r1'
+export const RENDER_VERSION = 'r2'
 
 const FONT_SERIF = '"Cormorant Garamond", Georgia, serif'
 const FONT_SANS = 'Inter, system-ui, sans-serif'
@@ -104,7 +104,7 @@ export function renderLayout(input: RenderInput): HTMLCanvasElement {
   layout.slots.forEach((slot, i) => {
     ctx.drawImage(sources[i], slot.x, slot.y, slot.w, slot.h)
     const img = ctx.getImageData(slot.x, slot.y, slot.w, slot.h)
-    applyFilter(img.data, filter, slotSeed(grainSeed, i))
+    applyFilter(img.data, filter, slotSeed(grainSeed, i), { width: slot.w, height: slot.h })
     ctx.putImageData(img, slot.x, slot.y)
     if (layout.slotStroke) strokeRect(ctx, slot, palette.accent, layout.slotStroke)
   })

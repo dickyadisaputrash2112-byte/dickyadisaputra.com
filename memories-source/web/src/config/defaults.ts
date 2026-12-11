@@ -1,4 +1,6 @@
 import type { PublicEventConfig, TemplateConfig } from './types'
+import { EXTRA_FILTERS } from './filterPresets.ts'
+import { MEMORY_TEMPLATES } from './memoryTemplates.ts'
 
 // Default rancangan dari PRD §2.2 / §4. Semua dapat diganti melalui admin.
 // Identitas acara sengaja berlabel DEMO: nilai asli belum diberikan pemilik.
@@ -56,6 +58,7 @@ const photoStrip: TemplateConfig = {
 }
 
 export const DEFAULT_CONFIG: PublicEventConfig = {
+  catalogVersion: 2,
   slug: 'demo',
   configVersion: 1,
   status: 'open',
@@ -67,12 +70,14 @@ export const DEFAULT_CONFIG: PublicEventConfig = {
     timezone: 'Asia/Jakarta',
     isDemo: true,
   },
-  templates: [singleEditorial, photoStrip],
+  // Geometri lama tetap tersedia untuk memulihkan sesi/foto lama, tanpa menambah menu baru.
+  templates: [...MEMORY_TEMPLATES, { ...singleEditorial, enabled: false }, { ...photoStrip, enabled: false }],
   filters: [
     { id: 'natural', label: 'Natural', description: 'Warna bersih', enabled: true },
     { id: 'warm', label: 'Warm', description: 'Sedikit lebih hangat', enabled: true },
     { id: 'bw', label: 'Black & White', description: 'Monokrom lembut', enabled: true },
     { id: 'softfilm', label: 'Soft Film', description: 'Lembut dengan grain tipis', enabled: true },
+    ...EXTRA_FILTERS,
   ],
   palettes: [
     { id: 'ivory', label: 'Ivory', frame: '#F6F0E6', text: '#3A2F2A', accent: '#C9B79C', enabled: true },
@@ -82,7 +87,7 @@ export const DEFAULT_CONFIG: PublicEventConfig = {
     { id: 'navy', label: 'Navy', frame: '#23364D', text: '#F2EDE4', accent: '#5B7290', enabled: true },
     { id: 'charcoal', label: 'Charcoal', frame: '#303030', text: '#F0ECE6', accent: '#6A6A6A', enabled: true },
   ],
-  defaults: { templateId: 'single-editorial', filterId: 'natural', paletteId: 'ivory' },
+  defaults: { templateId: 'guest-portrait', filterId: 'natural', paletteId: 'ivory' },
   lockedPaletteId: null,
   timerSeconds: 3,
   betweenShotsSeconds: 2,

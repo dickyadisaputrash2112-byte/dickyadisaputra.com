@@ -1,5 +1,6 @@
 import { openDB, type IDBPDatabase } from 'idb'
 import { DEFAULT_CONFIG } from '../config/defaults'
+import { upgradeDemoCatalog } from '../config/catalog'
 import type { PublicEventConfig } from '../config/types'
 import type { AssetMeta } from '../queue/db'
 import { BackendError, type ArchiveBackend, type RemoteStatus, type SessionInfo } from './types'
@@ -29,7 +30,7 @@ interface DemoFile {
 export function readDemoConfig(): PublicEventConfig {
   try {
     const raw = localStorage.getItem(DEMO_CONFIG_KEY)
-    if (raw) return JSON.parse(raw) as PublicEventConfig
+    if (raw) return upgradeDemoCatalog(JSON.parse(raw) as PublicEventConfig)
   } catch {
     /* abaikan */
   }

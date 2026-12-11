@@ -2,6 +2,7 @@
 // di supabase/functions/_shared/configSchema.ts) oleh backend.
 
 export type FilterId = 'natural' | 'warm' | 'bw' | 'softfilm'
+  | 'flash90s' | 'retrofilm' | 'streetflash' | 'shutterdrag' | 'night800t' | 'tealorange'
 
 export interface Rect {
   x: number
@@ -71,6 +72,7 @@ export interface EventIdentity {
 }
 
 export interface PublicEventConfig {
+  catalogVersion?: number
   slug: string
   configVersion: number
   status: 'open' | 'closed'

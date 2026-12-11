@@ -46,14 +46,14 @@ describe('konfigurasi admin', () => {
     expect(r.ok).toBe(true)
     if (r.ok) {
       expect(r.row.config_version).toBe(2)
-      expect(r.row.templates[0].layout.width).toBe(1080)
+      expect(r.row.templates[0].layout).toEqual(ev.templates[0].layout)
       expect(toPublicConfig(r.row)).not.toHaveProperty('folder_mapping')
     }
   })
   it('konsep satu foto wajib aktif', () => {
     const inp = base()
-    inp.templates = inp.templates.map((t) => ({ ...t, enabled: t.id !== 'single-editorial' }))
-    inp.defaults.templateId = 'photo-strip'
+    inp.templates = inp.templates.map((t) => ({ ...t, enabled: ev.templates.find((original) => original.id === t.id)?.shots !== 1 }))
+    inp.defaults.templateId = 'happy-chaos'
     expect(applyAdminConfig(ev, inp)).toEqual({ ok: false, error: 'SINGLE_REQUIRED' })
   })
   it('kontras teks rendah ditolak', () => {

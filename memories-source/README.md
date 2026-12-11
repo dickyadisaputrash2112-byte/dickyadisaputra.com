@@ -3,13 +3,13 @@
 Demo pada domain pemilik: `https://dickyadisaputra.com/memories/`.
 Admin demo: `https://dickyadisaputra.com/memories/admin/`.
 
-Versi lanjutan ini mempertahankan kamera, dua layout, empat filter, enam warna,
+Versi lanjutan ini mempertahankan kamera, empat gaya foto, sepuluh filter, enam warna,
 JPG final yang sama untuk preview/unduh/arsip, serta arsip semua jepretan termasuk foto ulang.
 Google OAuth ditunda atas arahan pemilik. Selama mode demo, foto disimpan hanya di browser
 dan antarmuka selalu menyebut bahwa Google Drive belum aktif. Jangan memakai mode demo
 untuk mengklaim album pengantin sudah menerima foto.
 
-Validasi sesi pengembangan ini: 48 tes unit/integrasi lulus, build TypeScript/Vite lulus,
+Validasi sesi pengembangan ini: 66 tes unit/integrasi lulus, build TypeScript/Vite lulus,
 dan audit bundle bersih. Lihat `docs/STATUS_MEMORIES.md` untuk batas pengujian dan langkah Drive.
 
 Jalankan dari root: `npm run install:ci`, lalu `npm run dev` dan buka `/memories/`.

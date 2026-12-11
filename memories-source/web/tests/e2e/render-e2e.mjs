@@ -85,7 +85,7 @@ try {
   await page.goto(BASE)
   await page.evaluate(() => navigator.serviceWorker?.ready)
   await page.getByRole('button', { name: 'Mulai foto' }).click()
-  await page.getByText('Semua jepretan, termasuk foto yang kamu ulang').waitFor()
+  await page.getByText('Dalam demo ini, semua jepretan').waitFor()
   await page.screenshot({ path: `${OUT}/01-pemberitahuan.png` })
   await page.getByRole('button', { name: 'Saya mengerti, lanjut foto' }).click()
   await page.getByRole('button', { name: 'Warm' }).click()
@@ -94,7 +94,7 @@ try {
   await page.screenshot({ path: `${OUT}/02-pilih-gaya.png` })
   check('A01 kamera dapat dicapai tanpa login', true)
 
-  // 2. Single Editorial
+  // 2. The Guest Portrait
   await page.getByRole('button', { name: 'Buka kamera' }).click()
   await page.locator('video').evaluate((v) => new Promise((r) => (v.videoWidth ? r() : v.addEventListener('loadedmetadata', r, { once: true }))))
   await page.screenshot({ path: `${OUT}/03-kamera.png` })
@@ -128,9 +128,9 @@ try {
   s = await dumpDbs()
   check('A07 ketukan ganda → satu penanda pilihan, confirmed', s.selections.length === 1 && s.selections[0].status === 'confirmed')
 
-  // 4. Photo Strip
+  // 4. Happy Chaos
   await page.getByRole('button', { name: 'Foto lagi' }).click()
-  await page.getByRole('button', { name: /Photo Strip/ }).click()
+  await page.getByRole('button', { name: /Happy Chaos/ }).click()
   await page.getByRole('button', { name: 'Soft Film' }).click()
   await page.getByRole('button', { name: 'Buka kamera' }).click()
   await page.locator('video').evaluate((v) => new Promise((r) => (v.videoWidth ? r() : v.addEventListener('loadedmetadata', r, { once: true }))))
@@ -146,7 +146,7 @@ try {
   const comp = s.assets.find((a) => a.kind === 'composition')
   const shots = s.assets.filter((a) => a.kind === 'individual_shot' && a.take === comp?.take)
   check('A03 strip: 3 JPG jepretan + 1 JPG strip terarsip', shots.length === 3 && !!comp && s.archive.filter((f) => f.saved).length === 5)
-  check('Strip: JPEG 900×2400; jepretan 900×900', jpegInfo(dl2Buf).width === 900 && jpegInfo(dl2Buf).height === 2400 && shots.every((x) => x.w === 900 && x.h === 900))
+  check('Happy Chaos: JPEG 1080×2160; jepretan 1080×810', jpegInfo(dl2Buf).width === 1080 && jpegInfo(dl2Buf).height === 2160 && shots.every((x) => x.w === 1080 && x.h === 810))
   check('Strip: komposisi merujuk 3 jepretan sumber', comp && comp.src.length === 3 && comp.src.every((id) => shots.some((x) => x.id === id)))
   check('A03 strip: preview = unduhan = arsip (SHA-256)', pv2.sha === sha(dl2Buf) && pv2.sha === s.archive.find((f) => f.id === comp.id)?.sha)
 
