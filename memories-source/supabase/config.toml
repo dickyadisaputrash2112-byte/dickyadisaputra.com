@@ -1,0 +1,10 @@
+# Potongan konfigurasi Supabase CLI untuk proyek ini.
+# Jalankan `supabase init` bila belum ada, lalu gabungkan bagian berikut.
+
+[functions.api]
+# Token tamu adalah token sesi buatan server; admin diverifikasi di dalam fungsi.
+verify_jwt = false
+
+[functions.drive-oauth]
+# Dipanggil oleh redirect Google (tanpa header Authorization).
+verify_jwt = false
